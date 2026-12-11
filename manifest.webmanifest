@@ -1,0 +1,20 @@
+{
+  "name": "Fretboard Companion",
+  "short_name": "Fretboard",
+  "description": "Interactive mandolin, guitar, bass, and ukulele fretboards with music theory references.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#101714",
+  "theme_color": "#17211d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

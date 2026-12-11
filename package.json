@@ -1,0 +1,10 @@
+{
+  "name": "fretboard-companion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "refresh-assets": "python3 tools/fetch_samples.py && python3 tools/generate_service_worker.py",
+    "check-assets": "python3 tools/generate_service_worker.py --check"
+  }
+}

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#17211d">
+    <meta name="description" content="Interactive fretboards for mandolin, guitar, bass, and ukulele with key, chord, and music theory references.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <title>Fretboard Companion</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#fretboard" aria-label="Fretboard Companion home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>
+          <strong>Fretboard Companion</strong>
+          <small>Stringed instrument companion</small>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="Main sections" role="tablist">
+        <button id="tab-fretboard" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="fretboard">Fretboard</button>
+        <button id="tab-key-table" class="tab" type="button" role="tab" aria-selected="false" aria-controls="key-table" tabindex="-1">Key &amp; Mode</button>
+        <button id="tab-references" class="tab" type="button" role="tab" aria-selected="false" aria-controls="references" tabindex="-1">References</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="share-button" class="share-button" type="button" aria-label="Copy share link" title="Copy share link">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 16V4m0 0L8 8m4-4 4 4"></path>
+            <path d="M6 12H4v8h16v-8h-2"></path>
+          </svg>
+          <span class="share-label">Share</span>
+        </button>
+        <button id="fullscreen-button" class="icon-button" type="button" aria-label="Enter full screen" title="Enter full screen">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="fretboard" class="panel" role="tabpanel" aria-labelledby="tab-fretboard" tabindex="0">
+        <div class="section-heading fretboard-heading">
+          <div>
+            <p class="eyebrow">Explore the neck</p>
+            <h1 id="fretboard-title">Mandolin fretboard</h1>
+          </div>
+          <div class="control-bar" aria-label="Fretboard controls">
+            <label>
+              <span>Instrument</span>
+              <select id="instrument"></select>
+            </label>
+            <label id="tuning-control" hidden>
+              <span>Tuning</span>
+              <select id="tuning"></select>
+            </label>
+            <label>
+              <span>Key</span>
+              <select id="fretboard-key">
+                <option value="">No key</option>
+              </select>
+            </label>
+            <label>
+              <span>Chord quality</span>
+              <select id="chord-quality" disabled>
+                <option value="">No chord</option>
+              </select>
+            </label>
+            <label>
+              <span>Capo</span>
+              <select id="capo"></select>
+            </label>
+            <button id="mute-button" class="mute-button" type="button" aria-label="Mute note audio" aria-pressed="false" title="Mute note audio">
+              <svg class="sound-icon sound-icon-on" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Z"></path>
+                <path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"></path>
+              </svg>
+              <svg class="sound-icon sound-icon-muted" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Z"></path>
+                <path d="m15 10 5 5m0-5-5 5"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="fretboard-legend" class="legend" aria-live="polite">
+          <span><i class="swatch swatch-note"></i>Note</span>
+          <span class="legend-key-help">Choose a key to show intervals</span>
+        </div>
+
+        <div id="fretboard-scroll" class="fretboard-scroll" tabindex="0" aria-label="Horizontally scrollable mandolin fretboard">
+          <div id="fretboard-grid" class="fretboard-grid" aria-label="Mandolin fretboard diagram"></div>
+        </div>
+        <p class="scroll-hint">Swipe sideways to explore all 15 frets.</p>
+      </section>
+
+      <section id="key-table" class="panel" role="tabpanel" aria-labelledby="tab-key-table" tabindex="0" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Build in any mode</p>
+            <h1>Key &amp; mode</h1>
+          </div>
+          <div class="control-bar">
+            <label>
+              <span>Tonic</span>
+              <select id="table-key"></select>
+            </label>
+            <label>
+              <span>Mode</span>
+              <select id="mode"></select>
+            </label>
+          </div>
+        </div>
+        <div id="mode-summary" class="mode-summary" aria-live="polite"></div>
+        <div class="table-wrap">
+          <table>
+            <caption id="chord-table-caption">Diatonic chords</caption>
+            <thead>
+              <tr>
+                <th scope="col">Degree</th>
+                <th scope="col">Chord</th>
+                <th scope="col">Notes</th>
+                <th scope="col">Quality</th>
+              </tr>
+            </thead>
+            <tbody id="chord-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="references" class="panel" role="tabpanel" aria-labelledby="tab-references" tabindex="0" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Keep the essentials close</p>
+            <h1>Theory references</h1>
+          </div>
+        </div>
+        <div class="reference-grid">
+          <article class="reference-card circle-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Major &amp; relative minor</p>
+                <h2>Circle of fifths</h2>
+              </div>
+              <div class="circle-legend" aria-hidden="true">
+                <span><i class="swatch swatch-major"></i>Major</span>
+                <span><i class="swatch swatch-minor"></i>Minor</span>
+              </div>
+            </div>
+            <div id="circle-of-fifths" class="circle-of-fifths"></div>
+            <p class="reference-note">Move clockwise by a perfect fifth. Each inner key is the relative minor of the major key outside it.</p>
+          </article>
+
+          <article class="reference-card">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Distance from a root</p>
+                <h2>Intervals</h2>
+              </div>
+            </div>
+            <div class="table-wrap interval-table-wrap">
+              <table>
+                <caption class="sr-only">Chromatic interval names, abbreviations, and semitone distances</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Semitones</th>
+                    <th scope="col">Abbreviation</th>
+                    <th scope="col">Name</th>
+                  </tr>
+                </thead>
+                <tbody id="interval-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="install-dialog">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close install instructions">×</button>
+        <p class="eyebrow">Full-screen on iPhone</p>
+        <h2>Add to Home Screen</h2>
+        <p>In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then open Fretboard Companion from its new icon.</p>
+        <button class="button" value="close">Got it</button>
+      </form>
+    </dialog>
+
+    <div id="share-status" class="share-status" role="status" aria-live="polite"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

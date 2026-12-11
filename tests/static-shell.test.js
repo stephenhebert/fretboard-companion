@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+test("static HTML exposes the application controls and module entry point", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const id of [
+    "instrument",
+    "tuning",
+    "fretboard-key",
+    "chord-quality",
+    "capo",
+    "mute-button",
+    "fretboard-grid",
+    "share-button",
+    "share-status",
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /<script type="module" src="js\/app\.js"><\/script>/);
+});
+
+test("generated service worker is current", () => {
+  assert.doesNotThrow(() => execFileSync("python3", ["tools/generate_service_worker.py", "--check"], {
+    cwd: new URL("../", import.meta.url),
+    stdio: "pipe",
+  }));
+});
