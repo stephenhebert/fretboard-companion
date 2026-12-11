@@ -88,6 +88,7 @@ export function createNotePlayer() {
   return {
     supported,
     playMidi,
+    stop: stopActiveVoices,
     toggleMuted,
   };
 }

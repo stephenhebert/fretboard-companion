@@ -82,13 +82,16 @@ export function initFretboard(appState) {
 
   grid.addEventListener("click", (event) => {
     const tile = event.target.closest(".note-tile");
-    if (!tile) return;
+    const selectedTile = grid.querySelector(".note-tile.is-selected");
+    clearSelectedNote(grid, notePlayer);
+    if (!tile || tile === selectedTile) return;
 
-    grid.querySelector(".note-tile.is-selected")?.classList.remove("is-selected");
-    grid.querySelector(".is-playing")?.classList.remove("is-playing");
     tile.classList.add("is-selected");
     tile.parentElement.classList.add("is-playing");
     void notePlayer.playMidi(Number(tile.dataset.midi), tile.dataset.sampleLibrary);
+  });
+  grid.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") clearSelectedNote(grid, notePlayer);
   });
 
   if (!notePlayer.supported) {
@@ -106,6 +109,12 @@ export function initFretboard(appState) {
     if (FRETBOARD_STATE_KEYS.some((key) => next[key] !== previous[key])) render();
   });
   render();
+}
+
+function clearSelectedNote(grid, notePlayer) {
+  grid.querySelector(".note-tile.is-selected")?.classList.remove("is-selected");
+  grid.querySelector(".is-playing")?.classList.remove("is-playing");
+  notePlayer.stop();
 }
 
 function populateControls({ instrumentSelect, keySelect, chordSelect, capoSelect }) {
