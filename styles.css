@@ -280,7 +280,8 @@ select:disabled {
   opacity: 0.45;
 }
 
-.mute-button {
+.mute-button,
+.offline-audio-button {
   display: grid;
   width: 2.75rem;
   min-height: 2.75rem;
@@ -295,7 +296,8 @@ select:disabled {
   cursor: pointer;
 }
 
-.sound-icon {
+.sound-icon,
+.offline-icon {
   width: 100%;
   fill: none;
   stroke: currentcolor;
@@ -309,7 +311,8 @@ select:disabled {
   display: none;
 }
 
-.mute-button:hover {
+.mute-button:hover,
+.offline-audio-button:hover {
   border-color: var(--accent);
 }
 
@@ -317,6 +320,69 @@ select:disabled {
   color: #28170e;
   border-color: var(--accent);
   background: var(--accent);
+}
+
+.offline-icon {
+  display: none;
+}
+
+.offline-audio-button[data-offline-state="idle"] .offline-icon-download,
+.offline-audio-button[data-offline-state="partial"] .offline-icon-download,
+.offline-audio-button[data-offline-state="ready"] .offline-icon-ready,
+.offline-audio-button[data-offline-state="stale"] .offline-icon-refresh,
+.offline-audio-button[data-offline-state="error"] .offline-icon-warning,
+.offline-audio-button[data-offline-state="checking"] .offline-icon-spinner,
+.offline-audio-button[data-offline-state="downloading"] .offline-icon-spinner {
+  display: block;
+}
+
+.offline-audio-button[data-offline-state="ready"] {
+  color: var(--third);
+  border-color: var(--third);
+}
+
+.offline-audio-button[data-offline-state="error"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.offline-icon-spinner {
+  stroke-dasharray: 34 18;
+  animation: offline-spinner 850ms linear infinite;
+}
+
+.offline-audio-status {
+  margin-bottom: 0.75rem;
+  color: var(--ink) !important;
+}
+
+.offline-audio-size {
+  margin: 0.55rem 0 1rem;
+  font-size: 0.78rem;
+}
+
+#offline-audio-progress {
+  width: 100%;
+  height: 0.65rem;
+  accent-color: var(--accent);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.button-secondary {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+@keyframes offline-spinner {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .legend {
@@ -973,7 +1039,8 @@ dialog p:not(.eyebrow) {
     font-size: 0.76rem;
   }
 
-  .fretboard-heading .mute-button {
+  .fretboard-heading .mute-button,
+  .fretboard-heading .offline-audio-button {
     width: 2.5rem;
     min-height: 2.5rem;
     padding: 0.55rem;
@@ -1061,7 +1128,8 @@ dialog p:not(.eyebrow) {
     font-size: 0.78rem;
   }
 
-  .fretboard-heading .mute-button {
+  .fretboard-heading .mute-button,
+  .fretboard-heading .offline-audio-button {
     width: 2.25rem;
     min-height: 2.25rem;
     flex: 0 0 2.25rem;

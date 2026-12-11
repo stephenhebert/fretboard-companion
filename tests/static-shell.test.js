@@ -12,6 +12,11 @@ test("static HTML exposes the application controls and module entry point", () =
     "chord-quality",
     "capo",
     "mute-button",
+    "offline-audio-button",
+    "offline-audio-dialog",
+    "offline-audio-progress",
+    "offline-audio-action",
+    "offline-audio-remove",
     "fretboard-grid",
     "share-button",
     "share-status",
@@ -31,4 +36,13 @@ test("generated service worker is current", () => {
     cwd: new URL("../", import.meta.url),
     stdio: "pipe",
   }));
+});
+
+test("service worker contains resumable offline sample caching", () => {
+  const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  assert.match(serviceWorker, /SAMPLE_CACHE_NAME/);
+  assert.match(serviceWorker, /PRECACHE_SAMPLES/);
+  assert.match(serviceWorker, /SAMPLE_CACHE_PROGRESS/);
+  assert.match(serviceWorker, /DELETE_SAMPLE_CACHE/);
+  assert.equal((serviceWorker.match(/\.mp3"/g) ?? []).length, 163);
 });

@@ -1,6 +1,7 @@
 import { initFretboard } from "./fretboard.js";
 import { initKeyTable } from "./key-table.js";
 import { initReferences } from "./references.js";
+import { initOfflineAudio } from "./offline-audio.js";
 import { createAppState, readStateFromUrl } from "./app-state.js";
 
 const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -153,7 +154,15 @@ initReferences();
 appState.syncUrl();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("./sw.js").catch((error) => {
-    console.error("Service worker registration failed.", error);
-  });
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => navigator.serviceWorker.ready)
+    .then((registration) => {
+      initOfflineAudio({ registration, standalone: isStandalone(), showStatus: showShareStatus });
+    })
+    .catch((error) => {
+      console.error("Service worker registration failed.", error);
+      initOfflineAudio({ registration: null, standalone: isStandalone(), showStatus: showShareStatus });
+    });
+} else {
+  initOfflineAudio({ registration: null, standalone: isStandalone(), showStatus: showShareStatus });
 }
