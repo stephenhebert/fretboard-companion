@@ -19,6 +19,8 @@ test("static HTML exposes the application controls and module entry point", () =
     assert.match(html, new RegExp(`id="${id}"`));
   }
   assert.match(html, /<script type="module" src="js\/app\.js"><\/script>/);
+  assert.match(readFileSync(new URL("../js/app.js", import.meta.url), "utf8"), /is-focus-mode/);
+  assert.match(readFileSync(new URL("../js/fretboard.js", import.meta.url), "utf8"), /tile === selectedTile/);
 });
 
 test("generated service worker is current", () => {

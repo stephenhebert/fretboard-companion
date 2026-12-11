@@ -46,7 +46,39 @@ function isIos() {
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+function showInstallDialog() {
+  if (installDialog.open) return;
+  if (typeof installDialog.showModal === "function") {
+    installDialog.showModal();
+  } else {
+    installDialog.setAttribute("open", "");
+  }
+}
+
+function updateFullscreenButton() {
+  const focusMode = document.body.classList.contains("is-focus-mode");
+  const nativeFullscreen = Boolean(document.fullscreenElement);
+  const active = focusMode || nativeFullscreen;
+  fullscreenButton.setAttribute("aria-pressed", String(active));
+  fullscreenButton.setAttribute("aria-label", active ? "Exit full screen" : "Enter full screen");
+  fullscreenButton.setAttribute("title", active ? "Exit full screen" : "Enter full screen");
+}
+
 fullscreenButton.addEventListener("click", async () => {
+  if (isIos()) {
+    if (!isStandalone()) {
+      showInstallDialog();
+      return;
+    }
+    document.body.classList.toggle("is-focus-mode");
+    updateFullscreenButton();
+    return;
+  }
+
   if (document.fullscreenElement) {
     await document.exitFullscreen();
     return;
@@ -61,9 +93,6 @@ fullscreenButton.addEventListener("click", async () => {
     }
   }
 
-  if (isIos() && !window.matchMedia("(display-mode: standalone)").matches) {
-    installDialog.showModal();
-  }
 });
 
 shareButton.addEventListener("click", async () => {
@@ -108,11 +137,12 @@ function showShareStatus(message) {
   }, 2400);
 }
 
-document.addEventListener("fullscreenchange", () => {
-  const active = Boolean(document.fullscreenElement);
-  fullscreenButton.setAttribute("aria-label", active ? "Exit full screen" : "Enter full screen");
-  fullscreenButton.setAttribute("title", active ? "Exit full screen" : "Enter full screen");
-});
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+
+if (isIos() && !isStandalone()) {
+  fullscreenButton.setAttribute("aria-label", "How to open full-screen on iPhone");
+  fullscreenButton.setAttribute("title", "Install for full-screen on iPhone");
+}
 
 const initialTab = tabs.find((tab) => tab.getAttribute("aria-controls") === appState.get().view) ?? tabs[0];
 activateTab(initialTab, false);

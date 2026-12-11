@@ -803,6 +803,33 @@ dialog form {
   transform: translateY(0);
 }
 
+body.is-focus-mode .site-header {
+  position: fixed;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: max(0.5rem, env(safe-area-inset-right));
+  left: auto;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+body.is-focus-mode .brand,
+body.is-focus-mode .tabs,
+body.is-focus-mode .share-button {
+  display: none;
+}
+
+body.is-focus-mode .header-actions {
+  display: block;
+}
+
+body.is-focus-mode main {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
 dialog p:not(.eyebrow) {
   color: var(--muted);
   line-height: 1.6;
@@ -989,6 +1016,10 @@ dialog p:not(.eyebrow) {
   .fretboard-grid {
     grid-template-rows: 1.1rem repeat(var(--string-count, 4), minmax(2.15rem, 1fr)) 1.1rem;
     min-height: calc(100dvh - 8.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  body.is-focus-mode .fretboard-grid {
+    min-height: calc(100dvh - 5.2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
   .scroll-hint {
