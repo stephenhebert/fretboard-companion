@@ -192,6 +192,11 @@ a:focus-visible,
   stroke-width: 2;
 }
 
+.icon-button[aria-pressed="false"] .fullscreen-icon-exit,
+.icon-button[aria-pressed="true"] .fullscreen-icon-enter {
+  display: none;
+}
+
 .share-button svg {
   width: 1.15rem;
 }
