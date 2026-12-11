@@ -1,7 +1,9 @@
 import { SAMPLE_MANIFEST } from "../samples/manifest.js";
 
 const SAMPLE_NOTE_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
-const MAX_VOICES_PER_SAMPLE = 4;
+const MAX_VOICES_PER_SAMPLE = 6;
+const DEFAULT_FADE_SECONDS = 0.17;
+const PLAYBACK_LEVEL = 0.8;
 
 export function sampleForMidi(midi, libraryId) {
   const library = SAMPLE_MANIFEST.libraries[libraryId];
@@ -17,78 +19,192 @@ export function sampleForMidi(midi, libraryId) {
   };
 }
 
-export function createNotePlayer() {
-  const AudioClass = globalThis.Audio;
+export function createNotePlayer({
+  AudioClass = globalThis.Audio,
+  AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
+  fadeSeconds = DEFAULT_FADE_SECONDS,
+  scheduleCleanup = globalThis.setTimeout,
+  requestFrame = globalThis.requestAnimationFrame,
+} = {}) {
   const supported = typeof AudioClass === "function";
   const pools = new Map();
-  const activeVoices = new Set();
+  const activeChannels = new Set();
+  const fadingChannels = new Set();
+  let context = null;
   let muted = false;
+  let playRequest = 0;
 
-  function createVoice(url) {
-    const voice = new AudioClass(url);
-    voice.preload = "auto";
-    voice.addEventListener("ended", () => activeVoices.delete(voice));
-    return voice;
+  function ensureContext() {
+    if (!AudioContextClass) return null;
+    if (!context) context = new AudioContextClass();
+    return context;
   }
 
-  function getVoice(url) {
+  function createChannel(url) {
+    const element = new AudioClass(url);
+    const channel = {
+      element,
+      gainNode: null,
+      state: "idle",
+      fadeGeneration: 0,
+    };
+    element.preload = "auto";
+    element.addEventListener("ended", () => finishChannel(channel));
+
+    const audioContext = ensureContext();
+    if (audioContext) {
+      try {
+        const source = audioContext.createMediaElementSource(element);
+        channel.gainNode = audioContext.createGain();
+        channel.gainNode.gain.value = PLAYBACK_LEVEL;
+        source.connect(channel.gainNode);
+        channel.gainNode.connect(audioContext.destination);
+        element.volume = 1;
+      } catch (error) {
+        channel.gainNode = null;
+        element.volume = PLAYBACK_LEVEL;
+        console.warn("Web Audio gain routing is unavailable; using direct media volume.", error);
+      }
+    } else {
+      element.volume = PLAYBACK_LEVEL;
+    }
+
+    return channel;
+  }
+
+  function getChannel(url) {
     const pool = pools.get(url) ?? [];
-    let voice = pool.find((candidate) => candidate.paused || candidate.ended);
+    let channel = pool.find((candidate) => candidate.state === "idle");
 
-    if (!voice && pool.length < MAX_VOICES_PER_SAMPLE) {
-      voice = createVoice(url);
-      pool.push(voice);
+    if (!channel && pool.length < MAX_VOICES_PER_SAMPLE) {
+      channel = createChannel(url);
+      pool.push(channel);
       pools.set(url, pool);
-    } else if (!voice) {
-      voice = pool.shift();
-      voice.pause();
-      activeVoices.delete(voice);
-      pool.push(voice);
+    } else if (!channel) {
+      channel = pool.shift();
+      finishChannel(channel);
+      pool.push(channel);
     }
 
-    return voice;
+    return channel;
   }
 
-  function stopActiveVoices() {
-    for (const voice of activeVoices) {
-      voice.pause();
-      voice.currentTime = 0;
+  function resetChannelLevel(channel) {
+    channel.fadeGeneration += 1;
+    if (channel.gainNode && context) {
+      const gain = channel.gainNode.gain;
+      gain.cancelScheduledValues(context.currentTime);
+      gain.setValueAtTime(PLAYBACK_LEVEL, context.currentTime);
     }
-    activeVoices.clear();
+    channel.element.volume = channel.gainNode ? 1 : PLAYBACK_LEVEL;
+  }
+
+  function finishChannel(channel) {
+    channel.fadeGeneration += 1;
+    activeChannels.delete(channel);
+    fadingChannels.delete(channel);
+    channel.element.pause();
+    channel.element.currentTime = 0;
+    channel.state = "idle";
+    resetChannelLevel(channel);
+  }
+
+  function fadeChannel(channel, duration = fadeSeconds) {
+    if (channel.state !== "active") return;
+    activeChannels.delete(channel);
+    fadingChannels.add(channel);
+    channel.state = "fading";
+    channel.fadeGeneration += 1;
+    const generation = channel.fadeGeneration;
+
+    if (duration <= 0) {
+      finishChannel(channel);
+      return;
+    }
+
+    if (channel.gainNode && context) {
+      const now = context.currentTime;
+      const gain = channel.gainNode.gain;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(Math.max(gain.value, 0.0001), now);
+      gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      scheduleCleanup(() => {
+        if (channel.fadeGeneration === generation) finishChannel(channel);
+      }, duration * 1000 + 25);
+      return;
+    }
+
+    const initialVolume = channel.element.volume;
+    const startedAt = requestFrame && globalThis.performance ? globalThis.performance.now() : Date.now();
+    const animate = (timestamp) => {
+      if (channel.fadeGeneration !== generation) return;
+      const elapsed = (timestamp - startedAt) / 1000;
+      const remaining = Math.max(0, 1 - elapsed / duration);
+      channel.element.volume = initialVolume * remaining * remaining;
+      if (remaining > 0) {
+        if (requestFrame) requestFrame(animate);
+        else scheduleCleanup(() => animate(Date.now()), 16);
+      } else {
+        finishChannel(channel);
+      }
+    };
+    if (requestFrame) requestFrame(animate);
+    else scheduleCleanup(() => animate(Date.now()), 16);
+  }
+
+  function fadeActiveChannels(duration = fadeSeconds) {
+    for (const channel of [...activeChannels]) fadeChannel(channel, duration);
   }
 
   async function playMidi(midi, libraryId) {
     if (!supported || muted || !Number.isInteger(midi)) return;
 
-    stopActiveVoices();
+    const request = ++playRequest;
+    const audioContext = ensureContext();
+    fadeActiveChannels();
+
+    if (audioContext?.state === "suspended") {
+      try {
+        const resume = audioContext.resume();
+        resume?.catch((error) => console.error("Unable to resume note audio.", error));
+      } catch (error) {
+        console.error("Unable to resume note audio.", error);
+      }
+    }
+    if (request !== playRequest || muted) return;
+
     const sample = sampleForMidi(midi, libraryId);
-    const voice = getVoice(sample.url);
-    voice.pause();
-    voice.currentTime = 0;
-    voice.playbackRate = sample.playbackRate;
-    voice.volume = 0.8;
-    activeVoices.add(voice);
+    const channel = getChannel(sample.url);
+    resetChannelLevel(channel);
+    channel.element.pause();
+    channel.element.currentTime = 0;
+    channel.element.playbackRate = sample.playbackRate;
+    channel.state = "active";
+    activeChannels.add(channel);
 
     try {
-      await voice.play();
+      await channel.element.play();
     } catch (error) {
-      activeVoices.delete(voice);
+      finishChannel(channel);
       console.error(`Unable to play instrument sample ${sample.url}.`, error);
     }
   }
 
+  function stop(duration = fadeSeconds) {
+    playRequest += 1;
+    fadeActiveChannels(duration);
+  }
+
   function toggleMuted() {
     muted = !muted;
-    if (muted) {
-      stopActiveVoices();
-    }
+    if (muted) stop(Math.min(fadeSeconds, 0.08));
     return muted;
   }
 
   return {
     supported,
     playMidi,
-    stop: stopActiveVoices,
+    stop,
     toggleMuted,
   };
 }
