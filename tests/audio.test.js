@@ -98,7 +98,7 @@ test("a new channel starts while the previous channel fades", async () => {
   assert.equal(second.paused, true);
 });
 
-test("iPhone uses a shorter fade to limit audible voice overlap", async () => {
+test("iPhone preserves the incoming attack while quickly fading the outgoing note", async () => {
   const cleanups = [];
   const player = createNotePlayer({
     AudioClass: FakeAudio,
@@ -109,11 +109,15 @@ test("iPhone uses a shorter fade to limit audible voice overlap", async () => {
 
   await player.playMidi(60, "ukulele");
   await player.playMidi(62, "ukulele");
-  const firstGain = FakeAudioContext.instances.at(-1).gains[0].gain;
-  const fade = firstGain.events.find(([type]) => type === "ramp");
+  const [firstGain, secondGain] = FakeAudioContext.instances.at(-1).gains.map((node) => node.gain);
+  const fadeOut = firstGain.events.find(([type, value]) => type === "ramp" && value === 0.0001);
+  const incomingLevel = secondGain.events.find(([type, value]) => type === "set" && value === 0.8);
+  const incomingRamp = secondGain.events.find(([type]) => type === "ramp");
 
-  assert.deepEqual(fade, ["ramp", 0.0001, 4.06]);
-  assert.equal(cleanups[0].delay, 85);
+  assert.ok(Math.abs(fadeOut[2] - 4.015) < 1e-9);
+  assert.deepEqual(incomingLevel, ["set", 0.8, 4]);
+  assert.equal(incomingRamp, undefined);
+  assert.equal(cleanups[0].delay, 40);
 });
 
 test("iOS detection includes iPhones and touch-based iPads", () => {
