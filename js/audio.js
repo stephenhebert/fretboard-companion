@@ -3,7 +3,7 @@ import { SAMPLE_MANIFEST } from "../samples/manifest.js";
 const SAMPLE_NOTE_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 const MAX_VOICES_PER_SAMPLE = 6;
 const DEFAULT_FADE_SECONDS = 0.17;
-const IOS_FADE_SECONDS = 0.015;
+const IOS_FADE_SECONDS = 0;
 const PLAYBACK_LEVEL = 0.8;
 
 export function sampleForMidi(midi, libraryId) {

@@ -98,7 +98,7 @@ test("a new channel starts while the previous channel fades", async () => {
   assert.equal(second.paused, true);
 });
 
-test("iPhone preserves the incoming attack while quickly fading the outgoing note", async () => {
+test("iPhone synchronously stops notes on replacement, deselection, and mute", async () => {
   const cleanups = [];
   const player = createNotePlayer({
     AudioClass: FakeAudio,
@@ -108,16 +108,26 @@ test("iPhone preserves the incoming attack while quickly fading the outgoing not
   });
 
   await player.playMidi(60, "ukulele");
+  const first = FakeAudio.instances.at(-1);
   await player.playMidi(62, "ukulele");
   const [firstGain, secondGain] = FakeAudioContext.instances.at(-1).gains.map((node) => node.gain);
-  const fadeOut = firstGain.events.find(([type, value]) => type === "ramp" && value === 0.0001);
   const incomingLevel = secondGain.events.find(([type, value]) => type === "set" && value === 0.8);
-  const incomingRamp = secondGain.events.find(([type]) => type === "ramp");
 
-  assert.ok(Math.abs(fadeOut[2] - 4.015) < 1e-9);
+  assert.equal(first.paused, true);
+  assert.equal(first.currentTime, 0);
+  assert.equal(firstGain.events.some(([type]) => type === "ramp"), false);
   assert.deepEqual(incomingLevel, ["set", 0.8, 4]);
-  assert.equal(incomingRamp, undefined);
-  assert.equal(cleanups[0].delay, 40);
+  assert.equal(cleanups.length, 0);
+
+  player.stop();
+  assert.equal(FakeAudio.instances.at(-1).paused, true);
+  assert.equal(cleanups.length, 0);
+
+  await player.playMidi(64, "ukulele");
+  const third = FakeAudio.instances.at(-1);
+  player.toggleMuted();
+  assert.equal(third.paused, true);
+  assert.equal(cleanups.length, 0);
 });
 
 test("iOS detection includes iPhones and touch-based iPads", () => {
