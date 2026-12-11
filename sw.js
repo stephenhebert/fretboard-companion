@@ -1,4 +1,4 @@
-const CACHE_NAME = "fretboard-companion-3d6ae40ded14";
+const CACHE_NAME = "fretboard-companion-ad5356121df2";
 const CACHE_PREFIX = "fretboard-companion-";
 const APP_ASSETS = [
   "./",

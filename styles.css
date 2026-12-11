@@ -828,6 +828,7 @@ body.is-focus-mode .header-actions {
 
 body.is-focus-mode main {
   padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 dialog p:not(.eyebrow) {
@@ -1000,26 +1001,93 @@ dialog p:not(.eyebrow) {
     margin-bottom: 0.45rem;
   }
 
-  .control-bar label {
-    grid-template-columns: auto auto;
-    align-items: center;
+  #fretboard.panel {
+    display: flex;
+    height: calc(100dvh - 4.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: 15rem;
+    flex-direction: column;
   }
 
-  .control-bar select {
+  body.is-focus-mode #fretboard.panel {
+    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem);
+  }
+
+  .fretboard-heading {
+    display: block;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  body.is-focus-mode .fretboard-heading {
+    padding-right: 3.35rem;
+  }
+
+  .fretboard-heading .control-bar {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding: 0.1rem 0 0.2rem;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fretboard-heading .control-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fretboard-heading .control-bar label {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+
+  .fretboard-heading .control-bar select {
+    width: auto;
+    min-width: 6rem;
     min-height: 2.25rem;
+    padding-right: 1.8rem;
+    font-size: 0.78rem;
+  }
+
+  .fretboard-heading .mute-button {
+    width: 2.25rem;
+    min-height: 2.25rem;
+    flex: 0 0 2.25rem;
+    align-self: center;
+    padding: 0.48rem;
   }
 
   .legend {
+    min-height: 1.25rem;
+    flex: 0 0 auto;
+    gap: 0.75rem;
     margin-bottom: 0.25rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .legend::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fretboard-scroll {
+    min-height: 11rem;
+    flex: 1 1 auto;
   }
 
   .fretboard-grid {
-    grid-template-rows: 1.1rem repeat(var(--string-count, 4), minmax(2.15rem, 1fr)) 1.1rem;
-    min-height: calc(100dvh - 8.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
-
-  body.is-focus-mode .fretboard-grid {
-    min-height: calc(100dvh - 5.2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: 100%;
+    min-height: 11rem;
+    grid-template-rows: 1.05rem repeat(var(--string-count, 4), minmax(2rem, 1fr)) 1.05rem;
   }
 
   .scroll-hint {
