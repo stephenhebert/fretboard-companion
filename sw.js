@@ -211,11 +211,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
   if (SAMPLE_PATHS.has(url.pathname)) {
+    if (event.request.headers.has("range")) {
+      event.respondWith(handleSampleRangeRequest(event.request));
+      return;
+    }
     event.respondWith(
       caches.match(event.request).then(async (cached) => {
         if (cached) return cached;
         const response = await fetch(event.request);
-        if (response.ok) {
+        if (response.status === 200) {
           const cache = await caches.open(SAMPLE_CACHE_NAME);
           await cache.put(event.request, response.clone());
         }
@@ -236,6 +240,49 @@ self.addEventListener("fetch", (event) => {
     caches.match(event.request, { ignoreSearch: true }).then((cached) => cached ?? fetch(event.request)),
   );
 });
+
+async function handleSampleRangeRequest(request) {
+  const cached = await caches.match(request, { ignoreVary: true });
+  if (!cached || cached.status !== 200) return fetch(request);
+
+  const range = request.headers.get("range");
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range ?? "");
+  const buffer = await cached.arrayBuffer();
+  const size = buffer.byteLength;
+  if (!match || size === 0) return rangeNotSatisfiable(size);
+
+  let start;
+  let end;
+  if (match[1]) {
+    start = Number(match[1]);
+    end = match[2] ? Number(match[2]) : size - 1;
+  } else {
+    const suffixLength = Number(match[2]);
+    if (!suffixLength) return rangeNotSatisfiable(size);
+    start = Math.max(size - suffixLength, 0);
+    end = size - 1;
+  }
+
+  if (start >= size || start > end) return rangeNotSatisfiable(size);
+  end = Math.min(end, size - 1);
+  const headers = new Headers(cached.headers);
+  headers.set("accept-ranges", "bytes");
+  headers.set("content-length", String(end - start + 1));
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  return new Response(buffer.slice(start, end + 1), {
+    status: 206,
+    statusText: "Partial Content",
+    headers,
+  });
+}
+
+function rangeNotSatisfiable(size) {
+  return new Response(null, {
+    status: 416,
+    statusText: "Range Not Satisfiable",
+    headers: { "content-range": `bytes */${size}` },
+  });
+}
 
 self.addEventListener("message", (event) => {
   if (!event.data?.type) return;

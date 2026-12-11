@@ -46,3 +46,13 @@ test("service worker contains resumable offline sample caching", () => {
   assert.match(serviceWorker, /DELETE_SAMPLE_CACHE/);
   assert.equal((serviceWorker.match(/\.mp3"/g) ?? []).length, 163);
 });
+
+test("service worker supports native media byte-range requests", () => {
+  const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  assert.match(serviceWorker, /event\.request\.headers\.has\("range"\)/);
+  assert.match(serviceWorker, /handleSampleRangeRequest/);
+  assert.match(serviceWorker, /cached\.status !== 200/);
+  assert.match(serviceWorker, /status: 206/);
+  assert.match(serviceWorker, /content-range/);
+  assert.match(serviceWorker, /response\.status === 200/);
+});
