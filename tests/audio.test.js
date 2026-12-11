@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { createNotePlayer } from "../js/audio.js";
+import { createNotePlayer, isIOSDevice } from "../js/audio.js";
 
 class FakeAudio {
   static instances = [];
@@ -96,4 +96,28 @@ test("a new channel starts while the previous channel fades", async () => {
   assert.equal(second.paused, false, "deselection should also fade instead of stopping immediately");
   cleanups.shift()();
   assert.equal(second.paused, true);
+});
+
+test("iPhone uses a shorter fade to limit audible voice overlap", async () => {
+  const cleanups = [];
+  const player = createNotePlayer({
+    AudioClass: FakeAudio,
+    AudioContextClass: FakeAudioContext,
+    navigatorObject: { userAgent: "iPhone", platform: "iPhone", maxTouchPoints: 1 },
+    scheduleCleanup: (callback, delay) => cleanups.push({ callback, delay }),
+  });
+
+  await player.playMidi(60, "ukulele");
+  await player.playMidi(62, "ukulele");
+  const firstGain = FakeAudioContext.instances.at(-1).gains[0].gain;
+  const fade = firstGain.events.find(([type]) => type === "ramp");
+
+  assert.deepEqual(fade, ["ramp", 0.0001, 4.06]);
+  assert.equal(cleanups[0].delay, 85);
+});
+
+test("iOS detection includes iPhones and touch-based iPads", () => {
+  assert.equal(isIOSDevice({ userAgent: "iPhone", platform: "iPhone", maxTouchPoints: 1 }), true);
+  assert.equal(isIOSDevice({ userAgent: "Safari", platform: "MacIntel", maxTouchPoints: 5 }), true);
+  assert.equal(isIOSDevice({ userAgent: "Chrome", platform: "Linux x86_64", maxTouchPoints: 0 }), false);
 });
