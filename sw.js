@@ -1,4 +1,4 @@
-const APP_CACHE_NAME = "fretboard-companion-61d2d53cdd8f";
+const APP_CACHE_NAME = "fretboard-companion-ee919ea47cec";
 const APP_CACHE_PREFIX = "fretboard-companion-";
 const SAMPLE_CACHE_NAME = "fretboard-samples-5c18e046db6e";
 const SAMPLE_CACHE_PREFIX = "fretboard-samples-";

@@ -63,7 +63,8 @@ a:focus-visible,
   z-index: 20;
   top: 0;
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(3rem, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  column-gap: 0.75rem;
   align-items: center;
   min-height: 4.5rem;
   padding: max(0.65rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.65rem max(1rem, env(safe-area-inset-left));
@@ -115,14 +116,24 @@ a:focus-visible,
 
 .tabs {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: 0.3rem;
+  overflow-x: auto;
   padding: 0.3rem;
   border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 0.9rem;
   background: var(--surface);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
+  flex: 0 0 auto;
   min-height: 2.55rem;
   padding: 0.55rem 0.95rem;
   border: 0;
@@ -447,7 +458,7 @@ select:disabled {
   box-shadow: 0 1.6rem 4rem rgb(0 0 0 / 28%);
   scrollbar-color: var(--accent) var(--surface);
   scrollbar-width: thin;
-  overscroll-behavior-x: contain;
+  overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1110,24 +1121,10 @@ dialog p:not(.eyebrow) {
   display: none !important;
 }
 
-@media (max-width: 760px) {
-  .site-header {
-    grid-template-columns: 1fr auto;
-    gap: 0.55rem;
-  }
-
-  .brand {
+@media (max-width: 1023px) {
+  .brand strong,
+  .brand small {
     display: none;
-  }
-
-  .tabs {
-    justify-self: start;
-    overflow-x: auto;
-  }
-
-  .tab {
-    padding-inline: 0.72rem;
-    font-size: 0.82rem;
   }
 
   .share-button {
@@ -1139,6 +1136,22 @@ dialog p:not(.eyebrow) {
 
   .share-label {
     display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: 0.55rem;
+  }
+
+  .tabs {
+    justify-self: start;
+  }
+
+  .tab {
+    padding-inline: 0.72rem;
+    font-size: 0.82rem;
   }
 
   main {
@@ -1187,7 +1200,42 @@ dialog p:not(.eyebrow) {
   }
 }
 
+@media (max-width: 560px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas:
+      "brand actions"
+      "tabs tabs";
+  }
+
+  .brand {
+    grid-area: brand;
+  }
+
+  .brand strong {
+    display: block;
+  }
+
+  .header-actions {
+    grid-area: actions;
+  }
+
+  .tabs {
+    grid-area: tabs;
+    justify-self: stretch;
+  }
+
+  .tab {
+    flex: 1 0 auto;
+  }
+}
+
 @media (max-width: 440px) {
+  .tab {
+    padding-inline: 0.45rem;
+    font-size: 0.76rem;
+  }
+
   .control-bar {
     grid-template-columns: 1fr;
   }
