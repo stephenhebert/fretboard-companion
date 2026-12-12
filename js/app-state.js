@@ -1,7 +1,7 @@
 import { INSTRUMENTS, getInstrument, getInstrumentTuning } from "./instruments.js";
 import { CHORD_QUALITIES, KEYS } from "./music-theory.js";
 
-const VIEWS = new Set(["fretboard", "key-table", "references"]);
+const VIEWS = new Set(["fretboard", "key-table", "references", "learn"]);
 const KEY_IDS = new Set(KEYS.map((key) => key.value));
 const CHORD_IDS = new Set(CHORD_QUALITIES.map((quality) => quality.id));
 const INSTRUMENT_IDS = new Set(INSTRUMENTS.map((instrument) => instrument.id));

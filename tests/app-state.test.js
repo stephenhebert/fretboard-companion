@@ -36,3 +36,8 @@ test("state store notifies subscribers and clears chords without a key", () => {
   assert.equal(store.get().chord, "");
   assert.equal(notifications, 1);
 });
+
+test("accepts the learn view", () => {
+  assert.equal(normalizeState({ view: "learn" }).view, "learn");
+  assert.equal(readStateFromUrl(new URL("https://example.test/?view=learn")).view, "learn");
+});
