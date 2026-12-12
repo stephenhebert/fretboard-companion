@@ -3,10 +3,18 @@ import { defaultNoteName, mod } from "./music-theory.js";
 
 export const LEARN_FRET_COUNT = 12;
 
+const NATURAL_PITCH_CLASSES = [0, 2, 4, 5, 7, 9, 11];
+
+// Piano layout on a 14-column grid: each natural key spans two columns, and each
+// accidental straddles the boundary between its neighbouring natural keys.
 export const NOTE_CHOICES = Array.from({ length: 12 }, (_, pitchClass) => {
   const sharp = defaultNoteName(pitchClass);
   const flat = defaultNoteName(pitchClass, true);
-  return { pitchClass, label: sharp === flat ? sharp : `${sharp}/${flat}` };
+  const accidental = sharp !== flat;
+  const keyColumn = accidental
+    ? NATURAL_PITCH_CLASSES.indexOf(pitchClass - 1) * 2 + 2
+    : NATURAL_PITCH_CLASSES.indexOf(pitchClass) * 2 + 1;
+  return { pitchClass, label: accidental ? `${sharp}/${flat}` : sharp, accidental, keyColumn };
 });
 
 export function noteChoiceLabel(pitchClass) {

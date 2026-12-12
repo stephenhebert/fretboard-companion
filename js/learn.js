@@ -45,9 +45,10 @@ export function initLearn(appState) {
 
   for (const instrument of INSTRUMENTS) instrumentSelect.add(new Option(instrument.name, instrument.id));
   for (const note of NOTE_CHOICES) {
-    const button = createElement("button", "choice-button", note.label);
+    const button = createElement("button", `choice-button ${note.accidental ? "is-accidental" : "is-natural"}`, note.label);
     button.type = "button";
     button.dataset.pitchClass = String(note.pitchClass);
+    button.style.gridColumn = `${note.keyColumn} / span 2`;
     choices.append(button);
   }
 

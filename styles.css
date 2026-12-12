@@ -755,8 +755,17 @@ select:disabled {
 
 .learn-choices {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-rows: auto auto;
   gap: 0.6rem;
+}
+
+.choice-button.is-accidental {
+  grid-row: 1;
+}
+
+.choice-button.is-natural {
+  grid-row: 2;
 }
 
 .choice-button {
@@ -1165,10 +1174,6 @@ dialog p:not(.eyebrow) {
     grid-template-columns: 1fr;
   }
 
-  .learn-choices {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .scroll-hint {
     display: block;
   }
@@ -1192,7 +1197,12 @@ dialog p:not(.eyebrow) {
   }
 
   .learn-choices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .choice-button {
+    padding: 0.4rem 0.1rem;
+    font-size: 0.78rem;
   }
 
   .fretboard-heading {
@@ -1462,11 +1472,7 @@ dialog p:not(.eyebrow) {
 
   .learn-choices {
     margin-top: 0.4rem;
-  }
-
-  .learn-choices {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.4rem;
+    gap: 0.3rem 0.4rem;
   }
 
   .learn-choices .choice-button {

@@ -18,6 +18,13 @@ test("note choices cover all 12 pitch classes with enharmonic labels", () => {
   assert.equal(noteChoiceLabel(11), "B");
 });
 
+test("note choices are laid out like a piano keyboard", () => {
+  const naturals = NOTE_CHOICES.filter((choice) => !choice.accidental);
+  const accidentals = NOTE_CHOICES.filter((choice) => choice.accidental);
+  assert.deepEqual(naturals.map((choice) => choice.keyColumn), [1, 3, 5, 7, 9, 11, 13]);
+  assert.deepEqual(accidentals.map((choice) => [choice.pitchClass, choice.keyColumn]), [[1, 2], [3, 4], [6, 8], [8, 10], [10, 12]]);
+});
+
 test("questions land on frets 1-12 of the selected tuning", () => {
   let seed = 0;
   const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
