@@ -5,6 +5,13 @@ const MAX_VOICES_PER_SAMPLE = 6;
 const DEFAULT_FADE_SECONDS = 0.17;
 const IOS_FADE_SECONDS = 0;
 const PLAYBACK_LEVEL = 0.8;
+const SUCCESS_CHIME = [
+  { frequency: 1046.5, delay: 0 },
+  { frequency: 1318.51, delay: 0.07 },
+  { frequency: 1567.98, delay: 0.14 },
+];
+const SUCCESS_LEVEL = 0.16;
+const SUCCESS_DECAY_SECONDS = 0.35;
 
 export function sampleForMidi(midi, libraryId) {
   const library = SAMPLE_MANIFEST.libraries[libraryId];
@@ -226,6 +233,37 @@ export function createNotePlayer({
     channel.primed = true;
   }
 
+  // Synthesized so it needs no sample download; call from the answer's click so iOS allows it.
+  function playSuccess() {
+    if (muted) return;
+    const audioContext = ensureContext();
+    if (!audioContext?.createOscillator) return;
+    if (audioContext.state === "suspended") {
+      try {
+        audioContext.resume()?.catch(() => {});
+      } catch {
+        // Ignore; the chime is best-effort feedback.
+      }
+    }
+
+    const start = audioContext.currentTime + 0.01;
+    for (const { frequency, delay } of SUCCESS_CHIME) {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      const noteStart = start + delay;
+      const noteEnd = noteStart + SUCCESS_DECAY_SECONDS;
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(frequency, noteStart);
+      envelope.gain.setValueAtTime(0.0001, noteStart);
+      envelope.gain.exponentialRampToValueAtTime(SUCCESS_LEVEL, noteStart + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, noteEnd);
+      oscillator.connect(envelope);
+      envelope.connect(audioContext.destination);
+      oscillator.start(noteStart);
+      oscillator.stop(noteEnd + 0.02);
+    }
+  }
+
   function stop(duration = fadeSeconds) {
     playRequest += 1;
     fadeActiveChannels(duration);
@@ -241,6 +279,7 @@ export function createNotePlayer({
     supported,
     playMidi,
     prime,
+    playSuccess,
     stop,
     toggleMuted,
   };

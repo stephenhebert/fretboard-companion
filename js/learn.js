@@ -192,6 +192,7 @@ export function initLearn(appState) {
     const correct = isCorrectAnswer(game.question, pitchClass);
     game.streak = nextStreak(game.streak, correct);
     streakValue.textContent = String(game.streak);
+    if (correct) notePlayer.playSuccess();
 
     for (const button of choices.children) {
       const buttonPitch = Number(button.dataset.pitchClass);

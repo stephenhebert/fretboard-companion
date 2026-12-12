@@ -67,6 +67,21 @@ class FakeAudioContext {
     this.gains.push(node);
     return node;
   }
+
+  createOscillator() {
+    const oscillator = {
+      frequency: new FakeAudioParam(),
+      connect() {},
+      start(time) {
+        this.startedAt = time;
+      },
+      stop(time) {
+        this.stoppedAt = time;
+      },
+    };
+    (this.oscillators ??= []).push(oscillator);
+    return oscillator;
+  }
 }
 
 test("a new channel starts while the previous channel fades", async () => {
@@ -159,4 +174,18 @@ test("prime unlocks a sample element silently and reuses it for playback", async
   await player.playMidi(69, "mandolin");
   assert.equal(FakeAudio.instances.length, 1);
   assert.equal(element.paused, false);
+});
+
+test("success chime plays a rising arpeggio unless muted", () => {
+  const player = createNotePlayer({ AudioClass: FakeAudio, AudioContextClass: FakeAudioContext });
+  player.playSuccess();
+  const context = FakeAudioContext.instances.at(-1);
+  const frequencies = context.oscillators.map((oscillator) => oscillator.frequency.value);
+  assert.equal(frequencies.length, 3);
+  assert.ok(frequencies[0] < frequencies[1] && frequencies[1] < frequencies[2]);
+  assert.ok(context.oscillators.every((oscillator) => oscillator.stoppedAt > oscillator.startedAt));
+
+  player.toggleMuted();
+  player.playSuccess();
+  assert.equal(context.oscillators.length, 3);
 });
