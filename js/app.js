@@ -24,6 +24,7 @@ function activateTab(tab, updateState = true) {
   for (const panel of panels) {
     panel.hidden = panel.id !== tab.getAttribute("aria-controls");
   }
+  tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   if (updateState) appState.set({ view: tab.getAttribute("aria-controls") });
 }
 
