@@ -11,13 +11,20 @@ import {
 
 const CORRECT_ADVANCE_MS = 1000;
 const WRONG_ADVANCE_MS = 1500;
+const DEFAULT_TITLE = "Fretboard quiz";
+const DEFAULT_EYEBROW = "Name that note";
 
 export function initLearn(appState) {
   const panel = document.querySelector("#learn");
+  const eyebrow = document.querySelector("#learn-eyebrow");
+  const title = document.querySelector("#learn-title");
+  const setupForm = document.querySelector("#learn-setup");
   const instrumentSelect = document.querySelector("#learn-instrument");
   const tuningControl = document.querySelector("#learn-tuning-control");
   const tuningSelect = document.querySelector("#learn-tuning");
+  const changeButton = document.querySelector("#learn-change-button");
   const muteButton = document.querySelector("#learn-mute-button");
+  const gameSection = document.querySelector("#learn-game");
   const grid = document.querySelector("#learn-grid");
   const scrollRegion = document.querySelector("#learn-scroll");
   const prompt = document.querySelector("#learn-prompt");
@@ -27,6 +34,7 @@ export function initLearn(appState) {
   const notePlayer = createNotePlayer();
 
   const game = {
+    started: false,
     instrumentId: INSTRUMENTS[0].id,
     tuningId: INSTRUMENTS[0].tunings[0].id,
     question: null,
@@ -43,16 +51,49 @@ export function initLearn(appState) {
     choices.append(button);
   }
 
-  const isVisible = () => !panel.hidden;
   const instrument = () => getInstrument(game.instrumentId);
   const tuning = () => getInstrumentTuning(instrument(), game.tuningId);
+  const questionTile = () => grid.querySelector(".note-tile.is-question");
 
-  function syncControls() {
+  function syncTuningOptions(selectedTuningId) {
+    const selectedInstrument = getInstrument(instrumentSelect.value);
+    tuningSelect.replaceChildren(...selectedInstrument.tunings.map((option) => new Option(option.name, option.id)));
+    tuningSelect.value = getInstrumentTuning(selectedInstrument, selectedTuningId).id;
+    tuningControl.hidden = selectedInstrument.tunings.length <= 1;
+    tuningSelect.disabled = selectedInstrument.tunings.length <= 1;
+  }
+
+  function showSetup() {
+    clearTimeout(game.advanceTimer);
+    notePlayer.stop();
+    game.started = false;
+    game.question = null;
     instrumentSelect.value = game.instrumentId;
-    tuningSelect.replaceChildren(...instrument().tunings.map((option) => new Option(option.name, option.id)));
-    tuningSelect.value = game.tuningId;
-    tuningControl.hidden = instrument().tunings.length <= 1;
-    tuningSelect.disabled = instrument().tunings.length <= 1;
+    syncTuningOptions(game.tuningId);
+    eyebrow.textContent = DEFAULT_EYEBROW;
+    title.textContent = DEFAULT_TITLE;
+    setupForm.hidden = false;
+    gameSection.hidden = true;
+    changeButton.hidden = true;
+  }
+
+  function startGame() {
+    game.instrumentId = getInstrument(instrumentSelect.value).id;
+    game.tuningId = getInstrumentTuning(instrument(), tuningSelect.value).id;
+    game.started = true;
+    game.question = null;
+    game.streak = 0;
+    streakValue.textContent = "0";
+
+    const hasTunings = instrument().tunings.length > 1;
+    eyebrow.textContent = hasTunings ? `${tuning().name} tuning` : DEFAULT_EYEBROW;
+    title.textContent = `${instrument().name} quiz`;
+    setupForm.hidden = true;
+    gameSection.hidden = false;
+    changeButton.hidden = false;
+
+    renderBoard();
+    showQuestion(nextQuestion());
   }
 
   function renderBoard() {
@@ -79,7 +120,7 @@ export function initLearn(appState) {
       openTile.type = "button";
       openTile.dataset.midi = String(string.midi);
       openTile.title = `Play open ${string.name} string`;
-      openTile.setAttribute("aria-label", `${string.name} open string`);
+      openTile.setAttribute("aria-label", `String ${stringIndex + 1}, ${string.name} open string`);
       label.append(openTile);
       grid.append(label);
 
@@ -102,26 +143,26 @@ export function initLearn(appState) {
     }
   }
 
-  function questionTile() {
-    return grid.querySelector(".note-tile.is-question");
-  }
-
-  function newQuestion({ play = true } = {}) {
-    clearTimeout(game.advanceTimer);
-    questionTile()?.remove();
-    game.question = createQuestion({
+  function nextQuestion() {
+    return createQuestion({
       instrumentId: game.instrumentId,
       tuningId: game.tuningId,
       previous: game.question,
     });
+  }
+
+  function showQuestion(question) {
+    clearTimeout(game.advanceTimer);
+    questionTile()?.remove();
+    game.question = question;
     game.answered = false;
 
-    const { stringIndex, fret } = game.question;
+    const { stringIndex, fret } = question;
     const stringName = `string ${stringIndex + 1} (${tuning().strings[stringIndex].name})`;
     const cell = grid.querySelector(`.fret-cell[data-string="${stringIndex}"][data-fret="${fret}"]`);
     const tile = createElement("button", "note-tile is-question", "?");
     tile.type = "button";
-    tile.dataset.midi = String(game.question.midi);
+    tile.dataset.midi = String(question.midi);
     tile.title = "Play the mystery note";
     tile.setAttribute("aria-label", `Mystery note on ${stringName}, fret ${fret}. Play note`);
     cell.append(tile);
@@ -134,9 +175,9 @@ export function initLearn(appState) {
       button.classList.remove("is-correct", "is-wrong");
     }
 
-    if (isVisible()) {
+    if (!panel.hidden) {
       centerTile(scrollRegion, cell);
-      if (play) playQuestion();
+      playQuestion();
     }
   }
 
@@ -166,26 +207,20 @@ export function initLearn(appState) {
     feedback.textContent = correct ? `Correct! It's ${correctLabel}.` : `Not quite — it's ${correctLabel}.`;
     feedback.className = `learn-feedback ${correct ? "is-correct" : "is-wrong"}`;
 
-    game.advanceTimer = setTimeout(() => newQuestion(), correct ? CORRECT_ADVANCE_MS : WRONG_ADVANCE_MS);
+    // The next note plays from a timer, so unlock its sample while we still have the click gesture.
+    const upcoming = nextQuestion();
+    notePlayer.prime(upcoming.midi, instrument().sampleLibrary);
+    game.advanceTimer = setTimeout(() => showQuestion(upcoming), correct ? CORRECT_ADVANCE_MS : WRONG_ADVANCE_MS);
   }
 
-  function restart({ play = true } = {}) {
-    clearTimeout(game.advanceTimer);
-    notePlayer.stop();
-    game.question = null;
-    syncControls();
-    renderBoard();
-    newQuestion({ play });
-  }
-
-  instrumentSelect.addEventListener("change", () => {
-    game.instrumentId = getInstrument(instrumentSelect.value).id;
-    game.tuningId = instrument().tunings[0].id;
-    restart();
+  instrumentSelect.addEventListener("change", () => syncTuningOptions());
+  setupForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    startGame();
   });
-  tuningSelect.addEventListener("change", () => {
-    game.tuningId = getInstrumentTuning(instrument(), tuningSelect.value).id;
-    restart();
+  changeButton.addEventListener("click", () => {
+    showSetup();
+    instrumentSelect.focus();
   });
 
   choices.addEventListener("click", (event) => {
@@ -207,12 +242,12 @@ export function initLearn(appState) {
     muteButton.setAttribute("aria-pressed", String(muted));
     muteButton.setAttribute("aria-label", muted ? "Unmute note audio" : "Mute note audio");
     muteButton.title = muted ? "Unmute note audio" : "Mute note audio";
-    if (!muted && !game.answered) playQuestion();
+    if (!muted && game.started && !game.answered) playQuestion();
   });
 
   appState.subscribe((next, previous) => {
     if (next.view === previous.view) return;
-    if (next.view === "learn") {
+    if (next.view === "learn" && game.started) {
       const cell = questionTile()?.parentElement;
       if (cell) centerTile(scrollRegion, cell);
       if (!game.answered) playQuestion();
@@ -221,7 +256,7 @@ export function initLearn(appState) {
     }
   });
 
-  restart({ play: false });
+  showSetup();
 }
 
 function centerTile(scrollRegion, cell) {

@@ -636,6 +636,53 @@ select:disabled {
   text-align: center;
 }
 
+.learn-controls {
+  align-items: end;
+}
+
+.learn-setup {
+  display: grid;
+  max-width: 34rem;
+  gap: 1.1rem;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.learn-setup-intro {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.learn-setup-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.learn-setup-fields label {
+  display: grid;
+  gap: 0.28rem;
+  color: var(--muted);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.learn-setup-fields select {
+  width: 100%;
+  min-width: 0;
+}
+
+.learn-start-button {
+  justify-self: start;
+  min-width: 8rem;
+  font-size: 1rem;
+}
+
 .learn-status {
   display: flex;
   align-items: center;
@@ -1109,8 +1156,13 @@ dialog p:not(.eyebrow) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .learn-heading .control-bar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .learn-heading .learn-controls {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .learn-setup-fields {
+    grid-template-columns: 1fr;
   }
 
   .learn-choices {

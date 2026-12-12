@@ -135,3 +135,28 @@ test("iOS detection includes iPhones and touch-based iPads", () => {
   assert.equal(isIOSDevice({ userAgent: "Safari", platform: "MacIntel", maxTouchPoints: 5 }), true);
   assert.equal(isIOSDevice({ userAgent: "Chrome", platform: "Linux x86_64", maxTouchPoints: 0 }), false);
 });
+
+test("prime unlocks a sample element silently and reuses it for playback", async () => {
+  FakeAudio.instances.length = 0;
+  const played = [];
+  class TrackingAudio extends FakeAudio {
+    async play() {
+      played.push(this.muted);
+      return super.play();
+    }
+  }
+  const player = createNotePlayer({ AudioClass: TrackingAudio, AudioContextClass: FakeAudioContext });
+  player.prime(69, "mandolin");
+  assert.equal(FakeAudio.instances.length, 1);
+  const [element] = FakeAudio.instances;
+  assert.deepEqual(played, [true]);
+  assert.equal(element.paused, true);
+  assert.equal(element.muted, false);
+
+  player.prime(69, "mandolin");
+  assert.equal(played.length, 1);
+
+  await player.playMidi(69, "mandolin");
+  assert.equal(FakeAudio.instances.length, 1);
+  assert.equal(element.paused, false);
+});

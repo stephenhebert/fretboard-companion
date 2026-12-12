@@ -205,20 +205,13 @@
         </div>
       </section>
       <section id="learn" class="panel" role="tabpanel" aria-labelledby="tab-learn" tabindex="0" hidden>
-        <div class="section-heading fretboard-heading learn-heading">
+        <div class="section-heading learn-heading">
           <div>
-            <p class="eyebrow">Name that note</p>
-            <h1>Fretboard quiz</h1>
+            <p id="learn-eyebrow" class="eyebrow">Name that note</p>
+            <h1 id="learn-title">Fretboard quiz</h1>
           </div>
-          <div class="control-bar" aria-label="Quiz controls">
-            <label>
-              <span>Instrument</span>
-              <select id="learn-instrument"></select>
-            </label>
-            <label id="learn-tuning-control" hidden>
-              <span>Tuning</span>
-              <select id="learn-tuning"></select>
-            </label>
+          <div class="control-bar learn-controls" aria-label="Quiz controls">
+            <button id="learn-change-button" class="button button-secondary" type="button" hidden>Change instrument</button>
             <button id="learn-mute-button" class="mute-button" type="button" aria-label="Mute note audio" aria-pressed="false" title="Mute note audio">
               <svg class="sound-icon sound-icon-on" aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M11 5 6.5 9H3v6h3.5l4.5 4V5Z"></path>
@@ -232,17 +225,34 @@
           </div>
         </div>
 
-        <div class="learn-status">
-          <p id="learn-prompt" class="learn-prompt"></p>
-          <p class="learn-streak" aria-live="polite">Streak <strong id="learn-streak">0</strong></p>
-        </div>
+        <form id="learn-setup" class="learn-setup">
+          <p class="learn-setup-intro">Choose an instrument to quiz yourself on. A note on the neck will be hidden — name it to build your streak.</p>
+          <div class="learn-setup-fields">
+            <label>
+              <span>Instrument</span>
+              <select id="learn-instrument"></select>
+            </label>
+            <label id="learn-tuning-control" hidden>
+              <span>Tuning</span>
+              <select id="learn-tuning"></select>
+            </label>
+          </div>
+          <button id="learn-start-button" class="button learn-start-button" type="submit">Start</button>
+        </form>
 
-        <div id="learn-scroll" class="fretboard-scroll learn-scroll" tabindex="0" aria-label="Horizontally scrollable quiz fretboard">
-          <div id="learn-grid" class="fretboard-grid learn-grid" aria-label="Quiz fretboard diagram"></div>
-        </div>
+        <div id="learn-game" class="learn-game" hidden>
+          <div class="learn-status">
+            <p id="learn-prompt" class="learn-prompt"></p>
+            <p class="learn-streak" aria-live="polite">Streak <strong id="learn-streak">0</strong></p>
+          </div>
 
-        <p id="learn-feedback" class="learn-feedback" role="status" aria-live="polite"></p>
-        <div id="learn-choices" class="learn-choices" role="group" aria-label="Choose the note"></div>
+          <div id="learn-scroll" class="fretboard-scroll learn-scroll" tabindex="0" aria-label="Horizontally scrollable quiz fretboard">
+            <div id="learn-grid" class="fretboard-grid learn-grid" aria-label="Quiz fretboard diagram"></div>
+          </div>
+
+          <p id="learn-feedback" class="learn-feedback" role="status" aria-live="polite"></p>
+          <div id="learn-choices" class="learn-choices" role="group" aria-label="Choose the note"></div>
+        </div>
       </section>
     </main>
 
