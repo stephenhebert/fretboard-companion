@@ -1,6 +1,7 @@
 import { initFretboard } from "./fretboard.js";
 import { initKeyTable } from "./key-table.js";
 import { initReferences } from "./references.js";
+import { initLearn } from "./learn.js";
 import { initOfflineAudio } from "./offline-audio.js";
 import { createAppState, readStateFromUrl } from "./app-state.js";
 
@@ -151,6 +152,7 @@ activateTab(initialTab, false);
 initFretboard(appState);
 initKeyTable();
 initReferences();
+initLearn(appState);
 appState.syncUrl();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

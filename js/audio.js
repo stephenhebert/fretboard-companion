@@ -198,6 +198,34 @@ export function createNotePlayer({
     }
   }
 
+  // Call from a user gesture so a later, non-gesture playMidi (e.g. from a timer) is allowed by
+  // stricter autoplay policies such as WebKit's: resumes the audio context and unlocks the sample element.
+  function prime(midi, libraryId) {
+    if (!supported || !Number.isInteger(midi)) return;
+    const audioContext = ensureContext();
+    if (audioContext?.state === "suspended") {
+      try {
+        audioContext.resume()?.catch(() => {});
+      } catch {
+        // Ignore resume failures; playMidi retries.
+      }
+    }
+
+    const channel = getChannel(sampleForMidi(midi, libraryId).url);
+    if (channel.state !== "idle" || channel.primed) return;
+    const { element } = channel;
+    element.muted = true;
+    try {
+      element.play()?.catch(() => {});
+    } catch {
+      // Ignore; priming is best-effort.
+    }
+    element.pause();
+    element.currentTime = 0;
+    element.muted = false;
+    channel.primed = true;
+  }
+
   function stop(duration = fadeSeconds) {
     playRequest += 1;
     fadeActiveChannels(duration);
@@ -212,6 +240,7 @@ export function createNotePlayer({
   return {
     supported,
     playMidi,
+    prime,
     stop,
     toggleMuted,
   };

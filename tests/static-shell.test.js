@@ -20,6 +20,17 @@ test("static HTML exposes the application controls and module entry point", () =
     "fretboard-grid",
     "share-button",
     "share-status",
+    "tab-learn",
+    "learn-instrument",
+    "learn-tuning",
+    "learn-mute-button",
+    "learn-grid",
+    "learn-streak",
+    "learn-choices",
+    "learn-setup",
+    "learn-start-button",
+    "learn-change-button",
+    "learn-game",
   ]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
